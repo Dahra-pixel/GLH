@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 style="padding:20px;">Your Basket</h2>
+
+{% for item in items %}
+<p style="padding:20px;">
+    {{ item[0] }} - £{{ item[1] }} x {{ item[2] }}
+</p>
+{% endfor %}
+
+<a href="/checkout" style="padding:20px;">
+    <button>Checkout</button>
+</a>
+{% endblock %}

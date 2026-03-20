@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<nav>
+    <h2>Greenfield Local Hub</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/products">Products</a>
+        <a href="/basket">Basket</a>
+    </div>
+
+    {% if session.get("user_id") %}
+        <img src="https://ui-avatars.com/api/?name={{ user[0] }}" 
+             class="account-icon" 
+             onclick="toggleMenu()">
+    {% else %}
+        <button onclick="openLogin()">Login</button>
+        <button onclick="openRegister()">Sign Up</button>
+    {% endif %}
+</nav>
+
+{% if session.get("user_id") %}
+<div class="account-panel" id="accountMenu">
+
+    <img src="https://ui-avatars.com/api/?name={{ user[0] }}">
+
+    <div class="name">Hello, {{ user[0] }}</div>
+    <div class="points">You’ve got {{ user[1] }} points</div>
+
+    <a href="/settings">⚙ Settings</a>
+    <a href="/orders">📋 View Orders</a>
+    <a href="/logout">🚪 Log out</a>
+
+</div>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+{% endif %}
+
+
+<!-- REGISTER MODAL -->
+<div class="modal" id="registerModal">
+    <div class="modal-content">
+        <h2>Create new Account</h2>
+        <p onclick="openLogin()">Already Registered? Login</p>
+
+        <form method="POST" action="/register">
+
+    {% with messages = get_flashed_messages(category_filter=["register_error"]) %}
+    {% if messages %}
+        <div class="error-box">
+            {% for msg in messages %}
+                <p>{{ msg }}</p>
+            {% endfor %}
+        </div>
+
+        <script>
+            window.onload = function() {
+                openRegister();
+            }
+        </script>
+    {% endif %}
+{% endwith %}
+
+    <div class="form-grid">
+        <input name="first_name" placeholder="First Name">
+        <input name="phone" placeholder="Telephone Number">
+
+        <input name="last_name" placeholder="Last Name">
+        <input name="email" placeholder="Email">
+
+        <input name="password" type="password" placeholder="Password">
+        <input name="address" placeholder="Address">
+
+        <label class="full">
+            <input type="checkbox" name="is_producer">
+            Are you a producer?
+        </label>
+    </div>
+
+    <button type="submit">Sign up</button>
+</form>
+    </div>
+</div>
+
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+    <div class="modal-content">
+        <h2>Login</h2>
+        <p onclick="openRegister()">Create account</p>
+
+        <form method="POST" action="/login" class="login-form">
+
+        {% with messages = get_flashed_messages(category_filter=["login_error"]) %}
+    {% if messages %}
+        <p style="color:red;">{{ messages[0] }}</p>
+
+        <script>
+            window.onload = function() {
+                openLogin();
+            }
+        </script>
+    {% endif %}
+{% endwith %}
+
+    <input name="email" placeholder="Email">
+    <input name="password" type="password" placeholder="Password">
+
+    <p style="font-size:12px; text-align:right;">Forgot password?</p>
+
+    <button type="submit">Login</button>
+</form>
+    </div>
+</div>
+
+
+<script>
+function openPanel() {
+    document.getElementById("sidePanel").style.display = "block";
+}
+</script>
+
+<script>
+    function toggleMenu() {
+        document.getElementById("accountMenu").classList.toggle("show");
+        document.getElementById("overlay").classList.toggle("show");
+    }
+</script>
+
+<script>
+window.onclick = function(e) {
+    let login = document.getElementById("loginModal");
+    let register = document.getElementById("registerModal");
+    let menu = document.getElementById("accountMenu");
+
+    // close modals
+    if (e.target === login) login.style.display = "none";
+    if (e.target === register) register.style.display = "none";
+
+    // close dropdown
+    if (!e.target.matches('.account-icon')) {
+        if (menu) menu.classList.remove("show");
+    }
+}
+</script>
+
+</body>
+</html>
